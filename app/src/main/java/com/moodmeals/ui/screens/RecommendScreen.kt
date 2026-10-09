@@ -1,6 +1,8 @@
 package com.moodmeals.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -20,11 +22,16 @@ fun RecommendScreen(vm: AppViewModel, onBack: () -> Unit, onOpen: (Long) -> Unit
     val list = vm.visibleRecipes(vm.moodRecipes).filter { filter == null || it.mealType == filter }
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(if (mood != null) "${mood.emoji} ${mood.label} picks" else "Picks") },
+            title = {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (mood != null) MoodGlyph(mood.id, Modifier.size(36.dp))
+                    Text(if (mood != null) "${mood.label} picks" else "Picks", style = MaterialTheme.typography.titleLarge)
+                }
+            },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
         )
         Loading(vm.loading)
-        Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(filter == null, { filter = null }, label = { Text("All") })
             MEAL_TYPES.forEach { t ->
                 FilterChip(filter == t, { filter = if (filter == t) null else t }, label = { Text(t.replaceFirstChar { it.uppercase() }) })

@@ -9,9 +9,9 @@
                 android:startX="14" android:startY="0"
                 android:endX="94" android:endY="108"
                 android:type="linear">
-                <item android:offset="0.0" android:color="#FFFFB347" />
-                <item android:offset="0.55" android:color="#FFFF7A59" />
-                <item android:offset="1.0" android:color="#FFE8456B" />
+                <item android:offset="0.0" android:color="#FF518B68" />
+                <item android:offset="0.55" android:color="#FF32644D" />
+                <item android:offset="1.0" android:color="#FF204735" />
             </gradient>
         </aapt:attr>
     </path>

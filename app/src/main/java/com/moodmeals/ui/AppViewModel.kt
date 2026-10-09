@@ -123,6 +123,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         groceries = repo.groceries()
     }
 
+    fun shopRecipe(recipe: Recipe) = launch {
+        val fresh = recipeShoppingItems(recipe.ingredients, repo.groceries())
+        if (fresh.isNotEmpty()) repo.addGrocery(fresh)
+        groceries = repo.groceries()
+        message = if (fresh.isEmpty()) "These ingredients are already on your list" else "Added ${fresh.size} ingredients to Groceries"
+    }
+
     fun setChecked(item: GroceryItem, checked: Boolean) = launch {
         repo.setChecked(item.id, checked)
         groceries = repo.groceries()

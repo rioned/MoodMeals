@@ -3,6 +3,5 @@ build/
 local.properties
 *.iml
 .idea/
-secrets.properties
 .db-password
 .kotlin/

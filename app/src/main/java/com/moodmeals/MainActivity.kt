@@ -2,14 +2,18 @@ package com.moodmeals
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
@@ -22,17 +26,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent { MoodMealsTheme { Root(vm) } }
     }
 }
 
-private data class Tab(val route: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+private data class Tab(val route: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val activeIcon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private val tabs = listOf(
-    Tab("home", "Mood", Icons.Filled.EmojiEmotions),
-    Tab("planner", "Planner", Icons.Filled.CalendarMonth),
-    Tab("grocery", "Groceries", Icons.Filled.ShoppingCart),
-    Tab("me", "Me", Icons.Filled.Person),
+    Tab("home", "Discover", Icons.Outlined.Explore, Icons.Rounded.Explore),
+    Tab("planner", "Planner", Icons.Outlined.CalendarMonth, Icons.Rounded.CalendarMonth),
+    Tab("grocery", "Groceries", Icons.Outlined.ShoppingBasket, Icons.Rounded.ShoppingBasket),
+    Tab("me", "You", Icons.Outlined.PersonOutline, Icons.Rounded.Person),
 )
 
 @Composable
@@ -47,10 +52,12 @@ fun Root(vm: AppViewModel) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
                 tabs.forEach { t ->
+                    val selected = dest?.hierarchy?.any { it.route == t.route } == true ||
+                        (t.route == "home" && dest?.route == "recommend")
                     NavigationBarItem(
-                        selected = dest?.hierarchy?.any { it.route == t.route } == true,
+                        selected = selected,
                         onClick = {
                             nav.navigate(t.route) {
                                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -58,8 +65,14 @@ fun Root(vm: AppViewModel) {
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(t.icon, contentDescription = t.label) },
+                        icon = { Icon(if (selected) t.activeIcon else t.icon, contentDescription = null, modifier = Modifier.size(25.dp)) },
                         label = { Text(t.label) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                     )
                 }
             }
@@ -76,7 +89,25 @@ fun Root(vm: AppViewModel) {
             }
             composable("planner") { PlannerScreen(vm, onOpen = { nav.navigate("recipe/$it") }) }
             composable("grocery") { GroceryScreen(vm) }
-            composable("me") { ProfileScreen(vm, onOpen = { nav.navigate("recipe/$it") }) }
+            composable("me") {
+                ProfileScreen(
+                    vm, onOpen = { nav.navigate("recipe/$it") },
+                    onGroceries = {
+                        nav.navigate("grocery") {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onPlanner = {
+                        nav.navigate("planner") {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
         }
     }
 }
